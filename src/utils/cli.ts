@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-export const CLI_VERSION = "0.10.1";
+export const CLI_VERSION = "0.1.0";
 const RELEASE_BASE_URL = "https://github.com/Nico-Mayer/themectl/releases/download";
 
 export type InstallStage =
@@ -30,23 +30,23 @@ export interface CliAsset {
   sha256: string;
 }
 
+const WINDOWS_X64: CliAsset = {
+  filename: "themectl-x86_64-pc-windows-msvc.zip",
+  sha256: "a74fee763c8f43965b990037629cfad5755632c6b7769d98b1c3e8a0921e2fee",
+};
+
 export const CLI_ASSETS: Readonly<Record<string, CliAsset>> = {
   "darwin-x64": {
-    filename: "themectl_0.10.1_darwin_amd64.tar.gz",
-    sha256: "085adac4756812593d34fcd49bc9defbc2d3b9fb333dab3515dc4eb87f9e31fb",
+    filename: "themectl-x86_64-apple-darwin.tar.xz",
+    sha256: "7aa7def5a5a1ccd4b72e27de32bb543f62523014c1c5b465cda939058b8ccdfb",
   },
   "darwin-arm64": {
-    filename: "themectl_0.10.1_darwin_arm64.tar.gz",
-    sha256: "e1beb99db9ec9bb3c60ec239c1f8c8a9e672b191b8facbb2941be0c874ba3518",
+    filename: "themectl-aarch64-apple-darwin.tar.xz",
+    sha256: "03c703473d1061bbe0258d6dc1a6f6c8b9c2637f9623c2c824b3c310bb588f75",
   },
-  "win32-x64": {
-    filename: "themectl_0.10.1_windows_amd64.zip",
-    sha256: "13be7e73ae07d4d9db300bf81468f49c2151ebe8de8d20e73c2dd739e67b0bad",
-  },
-  "win32-arm64": {
-    filename: "themectl_0.10.1_windows_arm64.zip",
-    sha256: "7c2e24671120363f804a45e06fb4d1484e4c00a9f47dae4fa5e47dc109c36d08",
-  },
+  "win32-x64": WINDOWS_X64,
+  // No arm64 Windows build is published; Windows on ARM runs the x64 binary through emulation.
+  "win32-arm64": WINDOWS_X64,
 };
 
 export function platformKey(platform = process.platform, arch = process.arch): string {
@@ -108,10 +108,11 @@ export function archiveCommand(
   destination: string,
   platform = process.platform,
 ): { command: string; args: string[] } {
-  return {
-    command: platform === "win32" ? "tar.exe" : "/usr/bin/tar",
-    args: ["-xf", archivePath, "-C", destination],
-  };
+  if (platform === "win32") {
+    return { command: "tar.exe", args: ["-xf", archivePath, "-C", destination] };
+  }
+  // macOS archives hold the binary inside a themectl-<target>/ folder.
+  return { command: "/usr/bin/tar", args: ["-xf", archivePath, "-C", destination, "--strip-components", "1"] };
 }
 
 export interface InstallProgress {

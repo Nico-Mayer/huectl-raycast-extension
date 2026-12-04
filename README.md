@@ -26,7 +26,7 @@ Set **Custom Themectl Executable** in extension preferences to use your own bina
 Maintainers update `CLI_VERSION` and every entry in `CLI_ASSETS` in `src/utils/cli.ts` together:
 
 1. Choose tested stable release from [themectl releases](https://github.com/Nico-Mayer/themectl/releases).
-2. Copy exact macOS/Windows arm64/amd64 asset filenames and SHA-256 values from release checksum manifest.
+2. Copy exact macOS arm64/amd64 and Windows amd64 asset filenames and SHA-256 values from the release `sha256.sum`. Windows arm64 uses the amd64 asset.
 3. Run `npm test`, `npm run lint`, and `npm run build`.
 4. Perform clean-support-directory install smoke test before publishing extension update.
 

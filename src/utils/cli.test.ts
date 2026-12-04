@@ -48,13 +48,14 @@ test("release metadata covers declared platforms with SHA-256 pins", () => {
   assert.deepEqual(Object.keys(CLI_ASSETS).sort(), ["darwin-arm64", "darwin-x64", "win32-arm64", "win32-x64"]);
   for (const asset of Object.values(CLI_ASSETS)) {
     assert.match(asset.sha256, /^[a-f0-9]{64}$/);
-    assert.match(asset.filename, /^themectl_0\.10\.1_/);
+    assert.match(asset.filename, /^themectl-[a-z0-9_]+-[a-z0-9-]+\.(tar\.xz|zip)$/);
     assert.equal(
       releaseUrl(asset),
       `https://github.com/Nico-Mayer/themectl/releases/download/v${CLI_VERSION}/${asset.filename}`,
     );
   }
-  assert.equal(getCliAsset("darwin", "x64").filename, "themectl_0.10.1_darwin_amd64.tar.gz");
+  assert.equal(getCliAsset("darwin", "x64").filename, "themectl-x86_64-apple-darwin.tar.xz");
+  assert.equal(getCliAsset("win32", "arm64"), getCliAsset("win32", "x64"));
   assert.throws(
     () => getCliAsset("linux", "x64"),
     (error: unknown) => {
@@ -133,9 +134,9 @@ test("managed paths are version-addressed and platform-specific", () => {
 });
 
 test("archive extraction commands avoid a shell", () => {
-  assert.deepEqual(archiveCommand("/tmp/cli.tar.gz", "/tmp/out", "darwin"), {
+  assert.deepEqual(archiveCommand("/tmp/cli.tar.xz", "/tmp/out", "darwin"), {
     command: "/usr/bin/tar",
-    args: ["-xf", "/tmp/cli.tar.gz", "-C", "/tmp/out"],
+    args: ["-xf", "/tmp/cli.tar.xz", "-C", "/tmp/out", "--strip-components", "1"],
   });
   assert.deepEqual(archiveCommand("C:\\cli.zip", "C:\\out", "win32"), {
     command: "tar.exe",
